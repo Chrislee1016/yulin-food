@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍜 榆林榆阳区 · 美食推荐</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh; color: #e0e0e0; padding: 20px;
+  }
+  .container { max-width: 600px; margin: 0 auto; }
+
+  .header {
+    text-align: center; padding: 30px 20px 20px;
+    background: linear-gradient(135deg, #e94560, #c23152);
+    border-radius: 20px; margin-bottom: 20px;
+    box-shadow: 0 8px 32px rgba(233, 69, 96, 0.3);
+  }
+  .header .pin { font-size: 40px; margin-bottom: 8px; }
+  .header h1 { font-size: 24px; color: #fff; font-weight: 900; }
+  .header .loc { font-size: 14px; color: rgba(255,255,255,0.85); margin-top: 6px; }
+  .header .time {
+    display: inline-block; background: rgba(255,255,255,0.2);
+    padding: 4px 14px; border-radius: 20px; font-size: 13px;
+    margin-top: 10px; color: #fff;
+  }
+
+  .card {
+    background: linear-gradient(135deg, #1e2a4a, #1a1a3e);
+    border-radius: 16px; padding: 20px; margin-bottom: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card.rank-1 { border-color: rgba(255,215,0,0.4); }
+  .card.rank-2 { border-color: rgba(192,192,192,0.3); }
+  .card.rank-3 { border-color: rgba(205,127,50,0.3); }
+
+  .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .rank-badge {
+    width: 36px; height: 36px; border-radius: 10px; display: flex;
+    align-items: center; justify-content: center; font-weight: 900;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .rank-1 .rank-badge { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #1a1a2e; }
+  .rank-2 .rank-badge { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #1a1a2e; }
+  .rank-3 .rank-badge { background: linear-gradient(135deg, #cd7f32, #a0522d); color: #fff; }
+  .rank-4 .rank-badge, .rank-5 .rank-badge { background: linear-gradient(135deg, #555, #333); color: #ccc; }
+
+  .card-title { font-size: 18px; font-weight: 700; color: #fff; flex: 1; }
+  .tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 6px;
+    font-weight: 600; flex-shrink: 0;
+  }
+  .tag-old { background: rgba(233, 69, 96, 0.2); color: #e94560; }
+  .tag-hot { background: rgba(255, 165, 0, 0.2); color: #ffa500; }
+  .tag-new { background: rgba(0, 200, 150, 0.2); color: #00c896; }
+
+  .info-row {
+    display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px;
+    font-size: 13px; color: #aaa;
+  }
+  .info-row span { display: flex; align-items: center; gap: 4px; }
+  .info-row .val { color: #e0e0e0; font-weight: 600; }
+
+  .travel-row {
+    display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .travel-badge {
+    background: rgba(255,255,255,0.06); border-radius: 10px;
+    padding: 8px 12px; font-size: 12px; text-align: center;
+    flex: 1; min-width: 70px;
+  }
+  .travel-badge .icon { font-size: 18px; display: block; margin-bottom: 2px; }
+  .travel-badge .num { font-size: 15px; font-weight: 700; color: #fff; }
+  .travel-badge .label { color: #888; font-size: 11px; }
+
+  .dishes {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .dish {
+    background: rgba(255,255,255,0.06); border-radius: 8px;
+    padding: 6px 10px; font-size: 12px; color: #ccc;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .dish .price { color: #e94560; font-weight: 700; margin-left: 4px; }
+
+  .photos {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 8px; margin-bottom: 10px;
+  }
+  .photos img {
+    width: 100%; aspect-ratio: 4/3; object-fit: cover;
+    border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+  }
+  .photos.single { grid-template-columns: 1fr; }
+  .photos.single img { aspect-ratio: 16/9; }
+
+  .tip {
+    background: rgba(233, 69, 96, 0.08); border-left: 3px solid #e94560;
+    border-radius: 0 10px 10px 0; padding: 8px 12px;
+    font-size: 12px; color: #e94560; line-height: 1.6;
+  }
+
+  .night-market {
+    background: linear-gradient(135deg, #1e2a4a, #2a1a3e);
+    border-radius: 16px; padding: 20px; margin-bottom: 14px;
+    border: 1px solid rgba(200,100,255,0.2);
+  }
+  .night-market h2 { font-size: 18px; color: #d4a0ff; margin-bottom: 12px; }
+  .snack-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+  .snack-row .price { color: #e94560; font-weight: 600; }
+
+  .summary {
+    background: linear-gradient(135deg, #0f3460, #1a1a2e);
+    border-radius: 16px; padding: 20px; margin-bottom: 20px;
+    border: 1px solid rgba(100,149,237,0.3);
+  }
+  .summary h2 { font-size: 18px; color: #6495ed; margin-bottom: 14px; }
+  .summary-table { width: 100%; font-size: 13px; }
+  .summary-table td { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .summary-table .pick { color: #ffd700; font-weight: 700; }
+
+  .strategy-note {
+    background: rgba(255,255,255,0.03); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 14px; font-size: 11px; color: #666;
+    text-align: center; line-height: 1.8;
+  }
+  .strategy-note strong { color: #888; }
+
+  .footer {
+    text-align: center; padding: 20px; font-size: 12px;
+    color: #555; margin-top: 10px;
+  }
+  .footer a { color: #6495ed; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="pin">📍</div>
+    <h1>榆林榆阳区 · 晚餐推荐</h1>
+    <div class="loc">陕西省榆林市榆阳区主城区</div>
+    <div class="time">🕕 2026年7月8日 18:38 · 38.275°N, 109.750°E</div>
+  </div>
+
+  <!-- 搜索策略说明 -->
+  <div class="strategy-note">
+    📸 图片来源：<strong>携程/Trip.com</strong> + <strong>百度/搜狐/360地图</strong><br>
+    点评/美团/小红书为纯 App 平台，网页无索引，图片无法抓取
+  </div>
+
+  <!-- Card 1: 塞上饭庄 -->
+  <div class="card rank-1">
+    <div class="card-header">
+      <div class="rank-badge">1</div>
+      <div class="card-title">塞上饭庄（夫子庙店）</div>
+      <div class="tag tag-old">66年老字号</div>
+    </div>
+    <div class="info-row">
+      <span>⭐ <span class="val">非遗名店 · 陕西老字号</span></span>
+      <span>💰 <span class="val">¥55-70/人</span></span>
+      <span>📍 <span class="val">长城南路1号正东150米</span></span>
+      <span>📞 <span class="val">0912-3282895</span></span>
+    </div>
+    <div class="travel-row">
+      <div class="travel-badge"><span class="icon">📏</span><span class="num">~2km</span><span class="label">距离</span></div>
+      <div class="travel-badge"><span class="icon">🚗</span><span class="num">5-8min</span><span class="label">驾车</span></div>
+      <div class="travel-badge"><span class="icon">🛵</span><span class="num">20-30min</span><span class="label">外卖</span></div>
+    </div>
+    <div class="photos">
+      <img src="https://dimg04.c-ctrip.com/images/fd/tg/g3/M04/CB/FA/CggYG1Yo0WiAQ_HhAARYffFbL0s493_D_750_450_Q90.jpg?proc=autoorient" alt="拼三鲜" loading="lazy">
+      <img src="https://dimg04.c-ctrip.com/images/fd/tg/g4/M07/D3/9D/CggYHFYo0XmARs15AAHUVkS0TSE382_D_750_450_Q90.jpg?proc=autoorient" alt="炸豆奶" loading="lazy">
+    </div>
+    <div class="dishes">
+      <div class="dish">🥘 拼三鲜<span class="price">¥35</span></div>
+      <div class="dish">🍮 炸豆奶</div>
+      <div class="dish">🐑 醋泼羊头</div>
+      <div class="dish">🥬 小白菜烩豆腐</div>
+      <div class="dish">🍒 樱桃肉</div>
+    </div>
+    <div class="tip">🔥 非遗拼三鲜：猪羊鸡三味 + 20多种食材慢炖4小时，榆林第一名菜！豆腐宴曾获"金厨奖"，两人点一桌也就¥124</div>
+  </div>
+
+  <!-- Card 2: 梁山烤肉 -->
+  <div class="card rank-2">
+    <div class="card-header">
+      <div class="rank-badge">2</div>
+      <div class="card-title">梁山烤肉 浪子燕青店</div>
+      <div class="tag tag-hot">步行即达</div>
+    </div>
+    <div class="info-row">
+      <span>⭐ <span class="val">4.5 分 / 360地图</span></span>
+      <span>💰 <span class="val">¥88/人起</span></span>
+      <span>📍 <span class="val">康安路与文化南路交叉口西北100m</span></span>
+      <span>🕐 <span class="val">10:00-22:30</span></span>
+    </div>
+    <div class="travel-row">
+      <div class="travel-badge"><span class="icon">📏</span><span class="num"><500m</span><span class="label">距离</span></div>
+      <div class="travel-badge"><span class="icon">🚶</span><span class="num">5min</span><span class="label">步行</span></div>
+      <div class="travel-badge"><span class="icon">🚗</span><span class="num">2min</span><span class="label">驾车</span></div>
+    </div>
+    <div class="photos single">
+      <img src="https://ak-d.tripcdn.com/images/1tx0a12000sldepwg3E75_D_2208_1242_R5.webp?proc=autoorient" alt="梁山烤肉" loading="lazy">
+    </div>
+    <div class="dishes">
+      <div class="dish">🍖 水浒主题烤肉</div>
+      <div class="dish">🥩 各类串烤</div>
+      <div class="dish">🍺 梁山好汉风装修</div>
+    </div>
+    <div class="tip">🔥 最近的选择！走路5分钟，水浒英雄主题，撸串喝酒</div>
+  </div>
+
+  <!-- Card 3: 高飞炒面王 -->
+  <div class="card rank-3">
+    <div class="card-header">
+      <div class="rank-badge">3</div>
+      <div class="card-title">高飞炒面王（榆阳中路店）</div>
+      <div class="tag tag-hot">20年老店</div>
+    </div>
+    <div class="info-row">
+      <span>⭐ <span class="val">5.0 分 / Trip.com</span></span>
+      <span>💰 <span class="val">¥15-25/人</span></span>
+      <span>📍 <span class="val">榆阳中路国贸新天地对面</span></span>
+      <span>📞 <span class="val">18220200055</span></span>
+    </div>
+    <div class="travel-row">
+      <div class="travel-badge"><span class="icon">📏</span><span class="num">~2km</span><span class="label">距离</span></div>
+      <div class="travel-badge"><span class="icon">🚗</span><span class="num">5-8min</span><span class="label">驾车</span></div>
+      <div class="travel-badge"><span class="icon">🛵</span><span class="num">20-30min</span><span class="label">外卖</span></div>
+    </div>
+    <div class="photos single">
+      <img src="https://ak-d.tripcdn.com/images/1tx3512000sutthj33C47_D_2208_1242_R5.webp?proc=autoorient" alt="高飞炒面王门头" loading="lazy">
+    </div>
+    <div class="dishes">
+      <div class="dish">🍝 肥肠炒面 · 招牌<span class="price">必点</span></div>
+      <div class="dish">🌶️ 尖椒肉炒面</div>
+      <div class="dish">🥚 蛋肉炒面</div>
+    </div>
+    <div class="tip">🔥 20多年苍蝇馆子！肥肠多、无异味、锅气十足，本地人扎堆吃，"臭香臭香的"</div>
+  </div>
+
+  <!-- Card 4: 韩老五烩菜 -->
+  <div class="card rank-4">
+    <div class="card-header">
+      <div class="rank-badge">4</div>
+      <div class="card-title">新街韩老五烩菜馆</div>
+      <div class="tag tag-new">地道陕北味</div>
+    </div>
+    <div class="info-row">
+      <span>💰 <span class="val">¥34/人</span></span>
+      <span>📍 <span class="val">航宇路10排1号（交通局斜对面）</span></span>
+    </div>
+    <div class="travel-row">
+      <div class="travel-badge"><span class="icon">📏</span><span class="num">~1.7km</span><span class="label">距离</span></div>
+      <div class="travel-badge"><span class="icon">🚗</span><span class="num">5-7min</span><span class="label">驾车</span></div>
+      <div class="travel-badge"><span class="icon">🛵</span><span class="num">20-25min</span><span class="label">外卖</span></div>
+    </div>
+    <div class="photos single">
+      <img src="https://ak-d.tripcdn.com/images/1tx1512000sldepw9229A_D_2208_1242_R5.webp?proc=autoorient" alt="韩老五烩菜馆" loading="lazy">
+    </div>
+    <div class="dishes">
+      <div class="dish">🍲 瘦肉豆角大烩菜</div>
+      <div class="dish">🥩 排骨大烩菜</div>
+    </div>
+    <div class="tip">🔥 传统陕北烩菜，酸菜土豆粉条排骨一锅炖，配白馍吃到撑</div>
+  </div>
+
+  <!-- Card 5: 小肥羊 -->
+  <div class="card rank-5">
+    <div class="card-header">
+      <div class="rank-badge">5</div>
+      <div class="card-title">小肥羊 · 牛羊肉火锅（总店）</div>
+      <div class="tag tag-new">美食林精选</div>
+    </div>
+    <div class="info-row">
+      <span>⭐ <span class="val">2026 美食林精选榜</span></span>
+      <span>💰 <span class="val">¥97/人</span></span>
+      <span>📍 <span class="val">南门口东方商厦3楼</span></span>
+    </div>
+    <div class="travel-row">
+      <div class="travel-badge"><span class="icon">📏</span><span class="num">~2km</span><span class="label">距离</span></div>
+      <div class="travel-badge"><span class="icon">🚗</span><span class="num">6-9min</span><span class="label">驾车</span></div>
+    </div>
+    <div class="photos">
+      <img src="https://dimg04.c-ctrip.com/images/10020c0000006430a0947_D_750_450_Q90.jpg?proc=autoorient" alt="小肥羊火锅" loading="lazy">
+      <img src="https://dimg04.c-ctrip.com/images/100o0l000000cq1d7F734_D_750_450_Q90.jpg?proc=autoorient" alt="小肥羊菜品" loading="lazy">
+    </div>
+    <div class="dishes">
+      <div class="dish">🐑 驰名羊肉卷 · 招牌</div>
+      <div class="dish">🥩 上品肋腹羊肉</div>
+      <div class="dish">🍲 小清汤滋补锅</div>
+      <div class="dish">🌶️ 小麻辣锅</div>
+    </div>
+    <div class="tip">🔥 榆林人20年前第一顿涮羊肉就在这！羊肉切得薄如纸，涮几下入口鲜嫩不膻</div>
+  </div>
+
+  <!-- Night Market -->
+  <div class="night-market">
+    <h2>🏮 饭后逛：夫子庙美食街</h2>
+    <div class="snack-row"><span>🫓 郭家油旋（夹猪头肉）</span><span class="price">¥5-10</span></div>
+    <div class="snack-row"><span>🥣 马家碗托炒肥肠</span><span class="price">¥8-15</span></div>
+    <div class="snack-row"><span>🍡 炸豆奶</span><span class="price">¥12</span></div>
+    <div class="snack-row"><span>🥔 黑愣愣（蘸蒜汁）</span><span class="price">¥8-12</span></div>
+    <div class="snack-row"><span>🫓 绥德油旋</span><span class="price">¥5-10</span></div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary">
+    <h2>📊 今晚怎么选？</h2>
+    <table class="summary-table">
+      <tr><td>🥘</td><td>吃非遗名菜</td><td class="pick">→ 塞上饭庄</td><td>¥55-70</td><td>拼三鲜+炸豆奶</td></tr>
+      <tr><td>🍖</td><td>最近撸串</td><td class="pick">→ 梁山烤肉</td><td>¥88</td><td>走路5分钟</td></tr>
+      <tr><td>🍝</td><td>吃碗面</td><td class="pick">→ 高飞炒面王</td><td>¥20</td><td>肥肠炒面封神</td></tr>
+      <tr><td>🍲</td><td>吃烩菜</td><td class="pick">→ 韩老五烩菜</td><td>¥34</td><td>排骨大烩菜</td></tr>
+      <tr><td>🍲</td><td>品质火锅</td><td class="pick">→ 小肥羊总店</td><td>¥97</td><td>驰名羊肉卷</td></tr>
+    </table>
+  </div>
+
+  <!-- Search source note -->
+  <div class="strategy-note">
+    🔍 图片搜索策略：携程/Trip.com → 百度/搜狐/百家号 → 360地图<br>
+    （策略已记入 <strong>媒体搜索渠道策略</strong> 记忆，下次自动应用）
+  </div>
+
+  <div class="footer">
+    Generated by oneMind Agent · 2026-07-08 18:38<br>
+    📍 CoreLocation 精确定位 · 🍜 多平台交叉搜索
+  </div>
+
+</div>
+</body>
+</html>
